@@ -2,7 +2,6 @@
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
 [![GitHub release](https://img.shields.io/github/release/Lu-Fi/ha-em2go-pvsc.svg)](https://github.com/Lu-Fi/ha-em2go-pvsc/releases)
-[![Downloads](https://img.shields.io/github/downloads/Lu-Fi/ha-em2go-pvsc/total.svg)](https://github.com/Lu-Fi/ha-em2go-pvsc/releases)
 [![Validate](https://github.com/Lu-Fi/ha-em2go-pvsc/actions/workflows/validate.yml/badge.svg)](https://github.com/Lu-Fi/ha-em2go-pvsc/actions/workflows/validate.yml)
 [![GitHub last commit](https://img.shields.io/github/last-commit/Lu-Fi/ha-em2go-pvsc.svg)](https://github.com/Lu-Fi/ha-em2go-pvsc/commits)
 [![License](https://img.shields.io/github/license/Lu-Fi/ha-em2go-pvsc.svg)](https://github.com/Lu-Fi/ha-em2go-pvsc/blob/main/LICENSE)
