@@ -230,7 +230,7 @@ Only created from your optionally configured car entities; no effect on charging
 | Entity | Description |
 |---|---|
 | Plug connected (`binary_sensor.pvsc_plug_connected`) | A cable/vehicle is plugged in (wallbox plug register = 1). |
-| Charging (actual) (`binary_sensor.pvsc_charging`) | The wallbox is actually charging right now (state 3 or 4) — reflects reality, regardless of who is controlling. |
+| Charging (actual) (`binary_sensor.pvsc_charging`) | The wallbox is actually charging right now (state 3 or 4) — reflects reality, regardless of who is controlling. With "Control active" off it can flicker: pvsc still decides to stop or start, nothing is written, and the next poll resets the value to the real wallbox state. |
 | Should charge (own logic) (`binary_sensor.pvsc_target_charging`) | What the surplus logic has decided: on means "conditions for charging are met". Comparing this with "Charging (actual)" shows pending start/stop decisions waiting out their delay. |
 | Car at home (`binary_sensor.pvsc_car_home`) | The configured car device tracker reports "home". Only meaningful if a tracker is configured. |
 | Modbus connected (`binary_sensor.pvsc_modbus_connected`) | The last Modbus poll of the wallbox succeeded. |
@@ -243,6 +243,7 @@ Only created from your optionally configured car entities; no effect on charging
 | Modbus consecutive failures (`sensor.pvsc_modbus_consecutive_failures`) | Number of Modbus polls that have failed in a row (0 when healthy); drives the exponential reconnect backoff. |
 | Modbus next retry in (`sensor.pvsc_modbus_retry_in`, s) | Seconds until the next reconnect attempt while in backoff/cool-down (0 when healthy). |
 | Modbus errors (24 h) (`sensor.pvsc_modbus_errors_24h`) | Number of real Modbus errors in the last 24 hours (cool-down ticks don't count — they are consequences of an already-counted error). In-memory: resets on a Home Assistant restart. |
+| Debug log (`switch.pvsc_debug`) | Turns on the debug log of `custom_components.pvsc` for 15 minutes, then switches itself off and restores the previous log level. While on, every tick writes one line with the wallbox state, the decision, the core sensors that are missing (`unavailable`/`unknown`) and the surplus. Read it under Settings -> System -> Logs, filter "pvsc", "Show raw logs". Attach those lines to a bug report. |
 
 ## Status texts & stop-cause reference
 

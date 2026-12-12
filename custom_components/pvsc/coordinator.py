@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 
 from homeassistant.core import HomeAssistant, callback, Event, EventStateChangedData
 from homeassistant.helpers.event import (
+    async_call_later,
     async_track_state_change_event,
     async_track_time_interval,
 )
@@ -29,6 +30,7 @@ from .const import (
     AMPERE_CHANGE_INTERVAL,
     DEFAULT_AMPERE_CHANGE_DELAY,
     DEFAULT_CAR_CHARGE_PHASES,
+    DEFAULT_DEBUG_TIMEOUT,
     DEFAULT_ENABLED,
     DEFAULT_IGNORE_CAR_LOCATION,
     DEFAULT_MODBUS_FRAMING,
@@ -69,6 +71,27 @@ from .const import (
 from .modbus_client import ModbusCooldownError, ModbusError, ModbusTcpClient
 
 _LOGGER = logging.getLogger(__name__)
+
+# The debug switch drives the level of this logger. It is shared by all
+# wallbox entries, so the level before the first switch-on is kept here.
+_DEBUG_LOGGER = "custom_components.pvsc"
+_LEVEL_NAMES = (
+    (logging.NOTSET, "notset"),
+    (logging.DEBUG, "debug"),
+    (logging.INFO, "info"),
+    (logging.WARNING, "warning"),
+    (logging.ERROR, "error"),
+    (logging.CRITICAL, "critical"),
+)
+_debug_users: set[str] = set()
+_debug_prev_level: int | None = None
+
+
+def _level_name(level: int) -> str:
+    for value, name in _LEVEL_NAMES:
+        if level == value:
+            return name
+    return "notset"
 
 
 def _to_float(state, default: float = -1.0) -> float:
@@ -255,6 +278,8 @@ class PVSCCoordinator:
         # Bytes auf der Leitung, aber nicht überlappende _calculate()/
         # _apply_changes()-Aufrufe - deshalb zusätzlich hier abgesichert.
         self._tick_running = False
+        self.debug = False
+        self._debug_cancel = None
 
     # ------------------------------------------------------------------
     # Setup / Teardown
@@ -363,12 +388,59 @@ class PVSCCoordinator:
         )
 
     async def async_unload(self) -> None:
+        if self.debug:
+            self.disable_debug()
         for unsub in self.listeners:
             unsub()
         if self._unsub_interval:
             self._unsub_interval()
         if self._modbus:
             await self._modbus.close()
+
+    # ------------------------------------------------------------------
+    # Debug-Schalter: setzt den Log-Level von custom_components.pvsc
+    # ------------------------------------------------------------------
+    def _async_set_log_level(self, level: str) -> None:
+        if not self.hass.services.has_service("logger", "set_level"):
+            _LOGGER.debug("logger integration not available - log level unchanged")
+            return
+        self.hass.async_create_task(
+            self.hass.services.async_call("logger", "set_level", {_DEBUG_LOGGER: level})
+        )
+
+    def enable_debug(self) -> None:
+        global _debug_prev_level
+        if not _debug_users:
+            _debug_prev_level = logging.getLogger(_DEBUG_LOGGER).level
+        _debug_users.add(self.entry.entry_id)
+        self.debug = True
+        _LOGGER.info("[DEBUG] Debug mode enabled - auto-off in %ds", DEFAULT_DEBUG_TIMEOUT)
+        if self._debug_cancel:
+            self._debug_cancel()
+        self._debug_cancel = async_call_later(
+            self.hass, DEFAULT_DEBUG_TIMEOUT, self._debug_auto_off
+        )
+        self._async_set_log_level("debug")
+
+    def disable_debug(self) -> None:
+        global _debug_prev_level
+        self.debug = False
+        if self._debug_cancel:
+            self._debug_cancel()
+            self._debug_cancel = None
+        _LOGGER.info("[DEBUG] Debug mode disabled")
+        _debug_users.discard(self.entry.entry_id)
+        if not _debug_users:
+            level = logging.NOTSET if _debug_prev_level is None else _debug_prev_level
+            _debug_prev_level = None
+            self._async_set_log_level(_level_name(level))
+
+    @callback
+    def _debug_auto_off(self, _now=None) -> None:
+        self._debug_cancel = None
+        self.disable_debug()
+        for entity in self._entities_to_update:
+            entity.async_write_ha_state()
 
     def register_entity(self, entity) -> None:
         """Entities registrieren sich hier, um bei jedem Tick aktualisiert zu werden."""
@@ -1280,6 +1352,17 @@ class PVSCCoordinator:
             and core_ready
         )
         self.target_state = target_state
+        if self.debug:
+            _LOGGER.debug(
+                "tick: override=%s plug=%s wallbox_state=%s state=%s target=%s "
+                "core_ready=%s missing=%s pv=%s load=%s import=%s export=%s "
+                "surplus=%s min_watts=%s enabled=%s control=%s stop_cause=%s",
+                override_mode, em2go["plug"], em2go["state"], self.state, target_state,
+                core_ready, [f for f in self.core_ready_fields if home[f] == -1],
+                self.pv, home["load"], home["import"], home["export"],
+                car_surplus, min_watts, self.enabled, self.control_enabled,
+                self.stop_cause,
+            )
 
         # Delays und Totband kommen seit 0.5.0b10 aus dem Options-Flow
         # ("Konfigurieren"; pro Config-Eintrag = pro Wallbox). Fallback-Kette:

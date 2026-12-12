@@ -2,6 +2,16 @@
 
 All notable changes to this integration are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.6.2] - 2026-12-12
+
+### Added
+
+- **Debug log switch** (`switch.pvsc_debug`, diagnostic). Turns on the debug log of `custom_components.pvsc` without editing `configuration.yaml`, switches itself off after 15 minutes and restores the log level that was set before. While on, each tick logs one line: override mode, plug, wallbox state, pvsc state, target state, `core_ready` with the list of missing core sensors, PV/load/import/export, surplus, minimum power, enable flags and stop cause. `logger` is now a dependency in `manifest.json`.
+
+### Changed
+
+- README: with "Control active" off, "Charging (actual)" can flicker, because pvsc still decides to start or stop and the next poll resets the value to the real wallbox state.
+
 ## [0.6.1] - 2026-12-12
 
 ### Fixed

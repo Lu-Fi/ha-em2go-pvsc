@@ -194,6 +194,9 @@
       },
       "phase_auto": {
         "name": "Automatische Phasenumschaltung (1↔3) im PV-Modus"
+      },
+      "debug": {
+        "name": "Debug-Log (schaltet sich nach 15 Min. aus)"
       }
     },
     "number": {

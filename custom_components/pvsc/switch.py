@@ -22,6 +22,7 @@ async def async_setup_entry(
             PVSCEnabledSwitch(coordinator, entry.entry_id),
             PVSCCorrectionAutoSwitch(coordinator, entry.entry_id),
             PVSCPhaseAutoSwitch(coordinator, entry.entry_id),
+            PVSCDebugSwitch(coordinator, entry.entry_id),
         ]
     )
 
@@ -141,3 +142,29 @@ class PVSCPhaseAutoSwitch(PVSCEntity, SwitchEntity):
         self.coordinator.phase_change_ts = 0
         self.async_write_ha_state()
         await self.coordinator.async_persist_state()
+
+
+class PVSCDebugSwitch(PVSCEntity, SwitchEntity):
+    """Schaltet das Debug-Log von pvsc ein (automatisch aus nach 15 Minuten)."""
+
+    _attr_icon = "mdi:bug"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, coordinator: PVSCCoordinator, entry_id: str) -> None:
+        super().__init__(coordinator, entry_id)
+        self._attr_unique_id = f"pvsc_{entry_id}_debug"
+        self._attr_suggested_object_id = f"{coordinator.id_prefix}_debug"
+        self.entity_id = f"switch.{coordinator.id_prefix}_debug"
+        self._attr_translation_key = "debug"
+
+    @property
+    def is_on(self) -> bool:
+        return self.coordinator.debug
+
+    async def async_turn_on(self, **kwargs) -> None:
+        self.coordinator.enable_debug()
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs) -> None:
+        self.coordinator.disable_debug()
+        self.async_write_ha_state()

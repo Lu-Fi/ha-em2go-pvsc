@@ -13,6 +13,7 @@ from __future__ import annotations
 
 DOMAIN = "pvsc"
 PLATFORMS = ["sensor", "binary_sensor", "switch", "number", "select", "button"]
+DEFAULT_DEBUG_TIMEOUT = 900  # seconds until the debug switch turns itself off
 
 # Version des persistierten "live" Zustands (Store-Helper). Bei inkompatiblen
 # Änderungen am gespeicherten Schema hochzählen und ggf. async_migrate_func

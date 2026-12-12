@@ -7,11 +7,12 @@
   "config_flow": true,
   "dependencies": [
     "frontend",
-    "http"
+    "http",
+    "logger"
   ],
   "documentation": "https://github.com/Lu-Fi/ha-em2go-pvsc",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/Lu-Fi/ha-em2go-pvsc/issues",
   "requirements": [],
-  "version": "0.6.1"
+  "version": "0.6.2"
 }

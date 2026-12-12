@@ -194,6 +194,9 @@
       },
       "phase_auto": {
         "name": "Automatic phase switching (1↔3) in PV mode"
+      },
+      "debug": {
+        "name": "Debug log (turns off after 15 min)"
       }
     },
     "number": {
