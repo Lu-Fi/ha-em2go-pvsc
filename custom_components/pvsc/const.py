@@ -151,6 +151,10 @@ DEFAULT_CAR_CHARGE_PHASES = 3
 # obwohl der Stecker laengst verbunden ist. ignore_car_location=True schaltet
 # die Pruefung ganz ab (Stecker-Erkennung bleibt die einzige Bedingung).
 DEFAULT_IGNORE_CAR_LOCATION = False
+# Wechselrichter wie Fronius melden nachts oft 'unavailable'. Ohne diese Option
+# gilt der PV-Sensor dann als 'nicht bereit' und die Steuerung stoppt; mit ihr
+# zaehlt 'unavailable'/'unknown' des PV-Sensors als 0 W.
+DEFAULT_PV_UNAVAILABLE_AS_ZERO = False
 PHASE_CHANGE_DELAY = 5 * 60  # Sekunden stabile Über-/Unterschreitung
 PHASE_UP_AMPERE = 7
 PHASE_DOWN_AMPERE = 6

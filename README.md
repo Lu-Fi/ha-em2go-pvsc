@@ -129,6 +129,7 @@ Set when you first add the integration (**Settings → Devices & Services → Ad
 | Car SOC / car charge end time / car charging power | Optional, display-only sensors — no effect on charging decisions. |
 | Car location (device tracker) | Optional. If set, charging additionally requires the tracker to report "home" — useful if your PV/load sensors can't otherwise tell whether the car is actually there. |
 | Disable the location requirement | Off by default. Switches the location gate above off, so charging no longer requires the tracker to report "home" — useful when the tracker often goes `unavailable` (no reception where the car is parked, expired subscription). The connected plug remains the real condition. |
+| PV sensor unavailable = 0 W | Off by default. Treats an `unavailable`/`unknown` PV power sensor as 0 W. Use it when the inverter sleeps at night and reports `unavailable` (typical for Fronius): without it the PV sensor counts as not ready and the control stops. Only the PV sensor is affected; house load, grid import and export stay required. Alternative: a template helper `{{ states('sensor.<pv>') | float(0) }}`. |
 
 ### Options (gear icon → "Configure", changeable anytime)
 

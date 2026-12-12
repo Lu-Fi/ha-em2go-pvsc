@@ -2,6 +2,12 @@
 
 All notable changes to this integration are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.6.3] - 2026-12-12
+
+### Added
+
+- **Option "PV sensor unavailable = 0 W"** (Configure dialog, off by default). An inverter that sleeps at night, such as a Fronius, reports its AC power sensor as `unavailable`. pvsc treated that as missing data (`core_ready` false) and stopped charging, even in manual mode. With the option on, `unavailable` and `unknown` of the PV power sensor count as 0 W. House load, grid import and export are not affected. Reported in #2.
+
 ## [0.6.2] - 2026-12-12
 
 ### Added

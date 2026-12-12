@@ -33,6 +33,7 @@ from .const import (
     DEFAULT_DEBUG_TIMEOUT,
     DEFAULT_ENABLED,
     DEFAULT_IGNORE_CAR_LOCATION,
+    DEFAULT_PV_UNAVAILABLE_AS_ZERO,
     DEFAULT_MODBUS_FRAMING,
     DEFAULT_NOTIFY_ENTITY,
     DEFAULT_OVERRIDE,
@@ -547,7 +548,19 @@ class PVSCCoordinator:
         data = self.entry.data
         if entity_id in self._entity_map:
             bucket, field_name = self._entity_map[entity_id]
-            getattr(self, bucket)[field_name] = _to_float(state)
+            value = _to_float(state)
+            if (
+                bucket == "home"
+                and field_name == "pv"
+                and value == -1.0
+                and state is not None
+                and state.state in ("unknown", "unavailable")
+                and self.entry.options.get(
+                    "pv_unavailable_as_zero", DEFAULT_PV_UNAVAILABLE_AS_ZERO
+                )
+            ):
+                value = 0.0
+            getattr(self, bucket)[field_name] = value
             return
         if entity_id == data.get("pv_forecast_entity"):
             self.pv_forecast = _to_float(state, 0.0)

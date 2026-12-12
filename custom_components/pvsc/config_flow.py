@@ -16,6 +16,7 @@ from .const import (
     DEFAULT_BATTERY_KWH,
     DEFAULT_CAR_CHARGE_PHASES,
     DEFAULT_IGNORE_CAR_LOCATION,
+    DEFAULT_PV_UNAVAILABLE_AS_ZERO,
     DEFAULT_STATE_CHANGE_OFF_DELAY,
     DEFAULT_STATE_CHANGE_ON_DELAY,
     DEFAULT_INVERTER_MAX_OUTPUT,
@@ -299,6 +300,10 @@ class PVSCOptionsFlow(config_entries.OptionsFlow):
                 vol.Required(
                     "ignore_car_location",
                     default=opts.get("ignore_car_location", DEFAULT_IGNORE_CAR_LOCATION),
+                ): bool,
+                vol.Required(
+                    "pv_unavailable_as_zero",
+                    default=opts.get("pv_unavailable_as_zero", DEFAULT_PV_UNAVAILABLE_AS_ZERO),
                 ): bool,
                 # Hysterese-Delays und Ampere-Totband: seit 0.5.0b10 wieder
                 # hier (statt als number-Entities) - Parameter, die selten
