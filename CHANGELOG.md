@@ -2,6 +2,12 @@
 
 All notable changes to this integration are documented here. Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.6.1] - 2026-12-12
+
+### Fixed
+
+- **Setups without a home battery reported "High battery usage" as the stop cause.** The 15-minute battery usage average was fed with the calculated shortfall (`min_watts - surplus`) even when no SOC entity is configured, so every stop for lack of surplus exceeded 500 W and was labelled "High battery usage". Without a home battery nothing is sampled any more, `sensor.pvsc_battery_avg` stays at 0, and the stop cause is the real one (for example "Low surplus"). Reported in #2.
+
 ## [0.6.0] - 2026-11-26
 
 Promotes the 0.6.0 beta line (0.6.0b1 to 0.6.0b4) to stable, with no code change since 0.6.0b4. The beta entries below list everything it contains:

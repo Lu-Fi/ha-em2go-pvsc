@@ -1078,10 +1078,13 @@ class PVSCCoordinator:
             ):
                 self.battery.support_watts = 0
 
-        if now > (self.battery.usage_cache_ts + 60):
-            self.battery.add_minute_sample(now)
-        else:
-            self.battery.add_tick_sample()
+        # Without a home battery the shortfall is not battery usage; sampling
+        # it would label every low-surplus stop as "high battery usage".
+        if self.has_battery:
+            if now > (self.battery.usage_cache_ts + 60):
+                self.battery.add_minute_sample(now)
+            else:
+                self.battery.add_tick_sample()
 
         if not self.has_battery:
             # Ohne Heimspeicher: keine SOC-Stufen, keine Batterie-Unterstützung.
@@ -1356,7 +1359,7 @@ class PVSCCoordinator:
                         #    echten Untergrenze, sondern schlicht ein PV-
                         #    Engpass, den die Batterie-Politik nicht mehr
                         #    ausgleicht).
-                        if battery_avg > 500:
+                        if self.has_battery and battery_avg > 500:
                             self.stop_cause = STOP_CAUSE_HIGH_BATTERY_USAGE
                         elif soc < min_soc:
                             self.stop_cause = STOP_CAUSE_LOW_SOC
